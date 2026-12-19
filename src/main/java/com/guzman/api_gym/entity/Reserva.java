@@ -63,4 +63,14 @@ public class Reserva {
     protected void onCreate() {
         this.fechaCreacion = LocalDateTime.now();
     }
+
+    public void confirmar(LocalDateTime ahora) {
+        this.estado = this.estado.getState().confirmar();
+        this.fechaConfirmacion = ahora;
+    }
+
+    public void cancelar(LocalDateTime ahora){
+        this.estado = this.estado.getState().cancelar();
+        this.fechaCancelacion = ahora; 
+    }
 }

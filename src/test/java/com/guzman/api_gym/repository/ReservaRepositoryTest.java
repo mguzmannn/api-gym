@@ -81,6 +81,20 @@ class ReservaRepositoryTest {
     }
 
     @Test
+    void existsBySocioIdAndClaseIdAndEstadoIn_cuandoLaReservaFueCancelada_devuelveFalse() {
+        // Arrange: cancelamos la reserva de setUp() y mandamos el UPDATE a la base
+        reserva.cancelar(LocalDateTime.of(2026, 12, 19, 15, 0));
+        entityManager.flush();
+
+        // Act
+        boolean resultado = reservaRepository.existsBySocioIdAndClaseIdAndEstadoIn(
+                socio.getId(), clase.getId(), List.of(EstadoReserva.PENDIENTE, EstadoReserva.CONFIRMADA));
+
+        // Assert
+        assertFalse(resultado);
+    }
+
+    @Test
     void countByClaseIdAndEstado_conDosReservasPendientes_devuelveDosParaPendienteYCeroParaConfirmada() {
         // Arrange: a la reserva de setUp() le sumamos otra de un segundo socio
         Socio otroSocio = entityManager.persist(new Socio("Pedro", "Lopez", "pedrolopez@example.com", "87654321", "987654321"));
