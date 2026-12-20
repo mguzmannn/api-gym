@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -47,7 +48,7 @@ class ReservaTest {
     @Test
     void cancelar_cuandoEstaPendiente_pasaACanceladaYGuardaSoloFechaCancelacion() {
         // Act
-        reserva.cancelar(FECHA_CANCELACION);
+        reserva.cancelar(FECHA_CANCELACION,BigDecimal.ZERO);
 
         // Assert
         assertEquals(EstadoReserva.CANCELADA, reserva.getEstado());
@@ -61,12 +62,13 @@ class ReservaTest {
         reserva.confirmar(FECHA_CONFIRMACION);
 
         // Act
-        reserva.cancelar(FECHA_CANCELACION);
+        reserva.cancelar(FECHA_CANCELACION,new BigDecimal("2000.00"));
 
         // Assert
         assertEquals(EstadoReserva.CANCELADA, reserva.getEstado());
         assertEquals(FECHA_CONFIRMACION, reserva.getFechaConfirmacion());
         assertEquals(FECHA_CANCELACION, reserva.getFechaCancelacion());
+        assertEquals(new BigDecimal("2000.00"), reserva.getPenalizacionAplicada());
     }
 
     @Test
@@ -81,7 +83,7 @@ class ReservaTest {
     @Test
     void confirmar_cuandoEstaCancelada_lanzaExcepcion() {
         // Arrange
-        reserva.cancelar(FECHA_CANCELACION);
+        reserva.cancelar(FECHA_CANCELACION,BigDecimal.ZERO);
 
         // Act + Assert
         assertThrows(TransicionInvalidaException.class, () -> reserva.confirmar(FECHA_CONFIRMACION));
@@ -90,9 +92,9 @@ class ReservaTest {
     @Test
     void cancelar_cuandoYaEstaCancelada_lanzaExcepcion() {
         // Arrange
-        reserva.cancelar(FECHA_CANCELACION);
+        reserva.cancelar(FECHA_CANCELACION,BigDecimal.ZERO);
 
         // Act + Assert
-        assertThrows(TransicionInvalidaException.class, () -> reserva.cancelar(FECHA_CANCELACION));
+        assertThrows(TransicionInvalidaException.class, () -> reserva.cancelar(FECHA_CANCELACION,BigDecimal.ZERO));
     }
 }

@@ -12,4 +12,9 @@ public class PendienteState implements ReservaState{
     public EstadoReserva cancelar(){
         return EstadoReserva.CANCELADA;
     }
+
+    @Override
+    public boolean penalizaAlCancelar(){
+        return false;
+    }
 }

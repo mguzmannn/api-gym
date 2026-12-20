@@ -69,8 +69,9 @@ public class Reserva {
         this.fechaConfirmacion = ahora;
     }
 
-    public void cancelar(LocalDateTime ahora){
+    public void cancelar(LocalDateTime ahora, BigDecimal penalizacion){
         this.estado = this.estado.getState().cancelar();
-        this.fechaCancelacion = ahora; 
+        this.fechaCancelacion = ahora;
+        this.penalizacionAplicada = penalizacion;
     }
 }

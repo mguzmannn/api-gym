@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -83,7 +84,7 @@ class ReservaRepositoryTest {
     @Test
     void existsBySocioIdAndClaseIdAndEstadoIn_cuandoLaReservaFueCancelada_devuelveFalse() {
         // Arrange: cancelamos la reserva de setUp() y mandamos el UPDATE a la base
-        reserva.cancelar(LocalDateTime.of(2026, 12, 19, 15, 0));
+        reserva.cancelar(LocalDateTime.of(2026, 12, 19, 15, 0),BigDecimal.ZERO);
         entityManager.flush();
 
         // Act
