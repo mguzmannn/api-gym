@@ -13,4 +13,9 @@ public class CanceladaState implements ReservaState{
     public EstadoReserva cancelar(){
         throw new TransicionInvalidaException("La reserva ya esta cancelada");
     }
+
+    @Override
+    public boolean penalizaAlCancelar(){
+        return false;
+    }
 }
