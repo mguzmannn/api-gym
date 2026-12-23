@@ -1,6 +1,8 @@
 package com.guzman.api_gym.repository;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -77,5 +79,91 @@ class ClaseRepositoryTest {
 
         // 3- La segunda debe ser la del 15 de enero (futuraLejana)
         assertEquals(futuraLejana.getId(), resultado.get(1).getId());
+    }
+
+    @Test
+    void existsByNombreAndFechaHoraInicioAndActivaTrue_cuandoCoincidenYEstaActiva_devuelveTrue() {
+        // Arrange
+        LocalDateTime fecha = LocalDateTime.of(2027, 1, 10, 18, 0);
+        Clase clase = new Clase("Spinning", "Laura Fernández", fecha, 60, 20);
+        entityManager.persistAndFlush(clase);
+
+        // Act
+        boolean existe = claseRepository.existsByNombreAndFechaHoraInicioAndActivaTrue("Spinning", fecha);
+
+        // Assert
+        assertTrue(existe);
+    }
+
+    @Test
+    void existsByNombreAndFechaHoraInicioAndActivaTrue_cuandoEsOtraHora_devuelveFalse() {
+        // Arrange
+        LocalDateTime fecha = LocalDateTime.of(2027, 1, 10, 18, 0);
+        Clase clase = new Clase("Spinning", "Laura Fernández", fecha, 60, 20);
+        entityManager.persistAndFlush(clase);
+
+        // Act
+        boolean existe = claseRepository.existsByNombreAndFechaHoraInicioAndActivaTrue("Spinning", fecha.plusHours(1));
+
+        // Assert
+        assertFalse(existe);
+    }
+
+    @Test
+    void existsByNombreAndFechaHoraInicioAndActivaTrue_cuandoEstaInactiva_devuelveFalse() {
+        // Arrange
+        LocalDateTime fecha = LocalDateTime.of(2027, 1, 10, 18, 0);
+        Clase clase = new Clase("Spinning", "Laura Fernández", fecha, 60, 20);
+        clase.desactivar();
+        entityManager.persistAndFlush(clase);
+
+        // Act
+        boolean existe = claseRepository.existsByNombreAndFechaHoraInicioAndActivaTrue("Spinning", fecha);
+
+        // Assert
+        assertFalse(existe);
+    }
+
+    @Test
+    void existsByInstructorAndFechaHoraInicioAndActivaTrue_cuandoCoincidenYEstaActiva_devuelveTrue() {
+        // Arrange
+        LocalDateTime fecha = LocalDateTime.of(2027, 1, 10, 18, 0);
+        Clase clase = new Clase("Spinning", "Laura Fernández", fecha, 60, 20);
+        entityManager.persistAndFlush(clase);
+
+        // Act
+        boolean existe = claseRepository.existsByInstructorAndFechaHoraInicioAndActivaTrue("Laura Fernández", fecha);
+
+        // Assert
+        assertTrue(existe);
+    }
+
+    @Test
+    void existsByInstructorAndFechaHoraInicioAndActivaTrue_cuandoEstaInactiva_devuelveFalse() {
+        // Arrange
+        LocalDateTime fecha = LocalDateTime.of(2027, 1, 10, 18, 0);
+        Clase clase = new Clase("Spinning", "Laura Fernández", fecha, 60, 20);
+        clase.desactivar();
+        entityManager.persistAndFlush(clase);
+
+        // Act
+        boolean existe = claseRepository.existsByInstructorAndFechaHoraInicioAndActivaTrue("Laura Fernández", fecha);
+
+        // Assert
+        assertFalse(existe);
+    }
+
+    @Test
+    void existsByInstructorAndFechaHoraInicioAndActivaTrue_cuandoEsOtroInstructor_devuelveFalse() {
+        // Arrange
+        LocalDateTime fecha = LocalDateTime.of(2027, 1, 10, 18, 0);
+        Clase clase = new Clase("Spinning", "Laura Fernández", fecha, 60, 20);
+        entityManager.persistAndFlush(clase);
+
+        // Act
+        boolean existe = claseRepository.existsByInstructorAndFechaHoraInicioAndActivaTrue("Carlos Pérez", fecha);
+
+        // Assert
+        assertFalse(existe);
     }
 }
