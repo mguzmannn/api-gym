@@ -68,4 +68,13 @@ public class CalculadoraPenalizacionTest {
 
         assertEquals(BigDecimal.ZERO, resultado);
     }
+
+    @Test
+    void calcular_confirmadaConLaClaseYaEmpezada_devuelve5000() {
+        reserva.confirmar(INICIO.minusDays(1));
+
+        BigDecimal resultado = calculadora.calcular(reserva, INICIO.plusMinutes(10));
+
+        assertEquals(0, new BigDecimal("5000.00").compareTo(resultado));
+    }
 }
