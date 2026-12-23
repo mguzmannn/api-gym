@@ -75,11 +75,11 @@ class SocioServiceTest {
         SocioResponse response = socioService.crear(request);
 
         // Assert: el carnet tiene los datos de la ficha
-        assertEquals("Ana", response.nombre());
-        assertEquals("Gómez", response.apellido());
-        assertEquals("ana@mail.com", response.email());
-        assertEquals("12345678", response.dni());
-        assertEquals("3431234567", response.telefono());
+        assertEquals(request.nombre(), response.nombre());
+        assertEquals(request.apellido(), response.apellido());
+        assertEquals(request.email(), response.email());
+        assertEquals(request.dni(), response.dni());
+        assertEquals(request.telefono(), response.telefono());
         assertTrue(response.activo());
 
         // Assert: se guardó una vez
@@ -97,11 +97,11 @@ class SocioServiceTest {
         SocioResponse response = socioService.buscarPorId(id);
 
         //Assert
-        assertEquals("Ana", response.nombre());
-        assertEquals("Gómez", response.apellido());
-        assertEquals("ana@mail.com", response.email());
-        assertEquals("12345678", response.dni());
-        assertEquals("3431234567", response.telefono());
+        assertEquals(socio.getNombre(), response.nombre());
+        assertEquals(socio.getApellido(), response.apellido());
+        assertEquals(socio.getEmail(), response.email());
+        assertEquals(socio.getDni(), response.dni());
+        assertEquals(socio.getTelefono(), response.telefono());
         assertTrue(response.activo());
 
     }
@@ -128,11 +128,11 @@ class SocioServiceTest {
         //Assert
         assertEquals(1,responses.size());
         SocioResponse response = responses.getFirst();
-        assertEquals("Ana", response.nombre());
-        assertEquals("Gómez", response.apellido());
-        assertEquals("ana@mail.com", response.email());
-        assertEquals("12345678", response.dni());
-        assertEquals("3431234567", response.telefono());
+        assertEquals(socio.getNombre(), response.nombre());
+        assertEquals(socio.getApellido(), response.apellido());
+        assertEquals(socio.getEmail(), response.email());
+        assertEquals(socio.getDni(), response.dni());
+        assertEquals(socio.getTelefono(), response.telefono());
         assertTrue(response.activo());
     }
 
