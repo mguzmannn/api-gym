@@ -16,7 +16,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 import org.springframework.boot.jpa.test.autoconfigure.TestEntityManager;
 
-import com.guzman.api_gym.dto.ReservaResponse;
 import com.guzman.api_gym.entity.Clase;
 import com.guzman.api_gym.entity.EstadoReserva;
 import com.guzman.api_gym.entity.Reserva;
