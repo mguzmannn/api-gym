@@ -9,12 +9,14 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 
+import org.hibernate.Hibernate;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 import org.springframework.boot.jpa.test.autoconfigure.TestEntityManager;
 
+import com.guzman.api_gym.dto.ReservaResponse;
 import com.guzman.api_gym.entity.Clase;
 import com.guzman.api_gym.entity.EstadoReserva;
 import com.guzman.api_gym.entity.Reserva;
@@ -122,5 +124,18 @@ class ReservaRepositoryTest {
         // Assert
         assertEquals(1, resultados.size());
         assertEquals(reserva.getId(), resultados.getFirst().getId());
+    }
+
+    @Test
+    void findBySocioId_traeLaClaseEnLaMismaConsulta() {
+        // Arrange: vaciamos la caché para que lea de la base
+        entityManager.clear();
+
+        // Act:guarda en "resultados" las reservas del socio
+        List<Reserva> resultados = reservaRepository.findBySocioId(socio.getId());
+
+        // Assert
+        assertEquals(1, resultados.size());
+        assertTrue(Hibernate.isInitialized(resultados.getFirst().getClase()));
     }
 }
