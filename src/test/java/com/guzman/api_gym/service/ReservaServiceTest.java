@@ -62,7 +62,6 @@ class ReservaServiceTest {
     private final UUID reservaId = UUID.randomUUID();
     private final ReservaRequest request = new ReservaRequest(socioId, claseId);
 
-
     private Socio socio;
     private Clase clase;
     private Reserva reserva;
@@ -87,6 +86,7 @@ class ReservaServiceTest {
     void confirmar_cuandoNoHayCupo_lanzaExcepcionYSiguePendiente() {
         // Arrange: el cupo es 20 y ya hay 20 confirmadas
         when(reservaRepository.findById(reservaId)).thenReturn(Optional.of(reserva));
+        when(claseRepository.buscarPorIdConBloqueo(claseId)).thenReturn(Optional.of(clase));
         when(reservaRepository.countByClaseIdAndEstado(claseId, EstadoReserva.CONFIRMADA))
                 .thenReturn(20L);
 
@@ -98,13 +98,13 @@ class ReservaServiceTest {
     }
 
     @Test
-    void crear_cuandoDatosSonValidos_guardaReservaPendienteYDevuelveSusDatos(){
-        //Arrange
+    void crear_cuandoDatosSonValidos_guardaReservaPendienteYDevuelveSusDatos() {
+        // Arrange
         when(socioRepository.findById(socioId)).thenReturn(Optional.of(socio));
         when(claseRepository.findById(claseId)).thenReturn(Optional.of(clase));
         when(reservaRepository.existsBySocioIdAndClaseIdAndEstadoIn(
-            eq(socioId), eq(claseId), anyList()))
-            .thenReturn(false);
+                eq(socioId), eq(claseId), anyList()))
+                .thenReturn(false);
         when(reservaRepository.save(any(Reserva.class))).thenAnswer(i -> i.getArgument(0));
 
         // Act
@@ -118,8 +118,8 @@ class ReservaServiceTest {
     }
 
     @Test
-    void crear_cuandoSocioNoExiste_lanzaExcepcionYNoGuarda(){
-        //Arrange
+    void crear_cuandoSocioNoExiste_lanzaExcepcionYNoGuarda() {
+        // Arrange
         when(socioRepository.findById(socioId)).thenReturn(Optional.empty());
 
         // Act + Assert
@@ -137,7 +137,7 @@ class ReservaServiceTest {
         assertThrows(RecursoNoEncontradoException.class, () -> reservaService.crear(request));
         verify(reservaRepository, never()).save(any());
     }
-    
+
     @Test
     void crear_cuandoElSocioEstaInactivo_lanzaExcepcionYNoGuarda() {
         // Arrange: el socio existe, pero está dado de baja
@@ -153,41 +153,39 @@ class ReservaServiceTest {
     }
 
     @Test
-    void crear_cuandoLaClaseEstaInactiva_lanzaExcepcionYNoGuarda(){
-        //Arrenge
+    void crear_cuandoLaClaseEstaInactiva_lanzaExcepcionYNoGuarda() {
+        // Arrange
         clase.desactivar();
         when(socioRepository.findById(socioId)).thenReturn(Optional.of(socio));
         when(claseRepository.findById(claseId)).thenReturn(Optional.of(clase));
 
-        //Act + Assert
+        // Act + Assert
         assertThrows(ReglaNegocioException.class, () -> reservaService.crear(request));
-
-        verify(reservaRepository,never()).save(any());
-    }    
+        verify(reservaRepository, never()).save(any());
+    }
 
     @Test
-    void crear_cuandoLaClaseEstaEmpezada_lanzaExcepcionYNoGuarda(){
-        //Arrange
+    void crear_cuandoLaClaseEstaEmpezada_lanzaExcepcionYNoGuarda() {
+        // Arrange
         Clase claseEmpezada = new Clase("Spinning", "Laura Fernández", AHORA.minusMinutes(10), 60, 20);
         ReflectionTestUtils.setField(claseEmpezada, "id", claseId);
 
         when(socioRepository.findById(socioId)).thenReturn(Optional.of(socio));
         when(claseRepository.findById(claseId)).thenReturn(Optional.of(claseEmpezada));
 
-        //Act + Assert
+        // Act + Assert
         assertThrows(ReglaNegocioException.class, () -> reservaService.crear(request));
-
-        verify(reservaRepository,never()).save(any());
+        verify(reservaRepository, never()).save(any());
     }
 
-   @Test
+    @Test
     void crear_cuandoElSocioTieneReservaVigente_lanzaExcepcionYNoGuarda() {
         // Arrange
         when(socioRepository.findById(socioId)).thenReturn(Optional.of(socio));
         when(claseRepository.findById(claseId)).thenReturn(Optional.of(clase));
         when(reservaRepository.existsBySocioIdAndClaseIdAndEstadoIn(
-            socioId, claseId, List.of(EstadoReserva.PENDIENTE, EstadoReserva.CONFIRMADA)))
-            .thenReturn(true);
+                socioId, claseId, List.of(EstadoReserva.PENDIENTE, EstadoReserva.CONFIRMADA)))
+                .thenReturn(true);
 
         // Act + Assert
         assertThrows(RecursoDuplicadoException.class, () -> reservaService.crear(request));
@@ -198,8 +196,9 @@ class ReservaServiceTest {
     void confirmar_cuandoHayCupo_quedaConfirmada() {
         // Arrange
         when(reservaRepository.findById(reservaId)).thenReturn(Optional.of(reserva));
+        when(claseRepository.buscarPorIdConBloqueo(claseId)).thenReturn(Optional.of(clase));
         when(reservaRepository.countByClaseIdAndEstado(claseId, EstadoReserva.CONFIRMADA))
-            .thenReturn(19L);
+                .thenReturn(19L);
 
         // Act
         ReservaResponse response = reservaService.confirmar(reservaId);
@@ -217,6 +216,7 @@ class ReservaServiceTest {
         Reserva reservaClaseEmpezada = new Reserva(socio, claseEmpezada);
 
         when(reservaRepository.findById(reservaId)).thenReturn(Optional.of(reservaClaseEmpezada));
+        when(claseRepository.buscarPorIdConBloqueo(claseId)).thenReturn(Optional.of(claseEmpezada));
 
         // Act + Assert
         assertThrows(ReglaNegocioException.class, () -> reservaService.confirmar(reservaId));
@@ -239,11 +239,11 @@ class ReservaServiceTest {
     }
 
     @Test
-    void cancelar_cuandoEstaPendiente_noAplicaPenalizacion(){
-        //Arrange
+    void cancelar_cuandoEstaPendiente_noAplicaPenalizacion() {
+        // Arrange
         when(reservaRepository.findById(reservaId)).thenReturn(Optional.of(reserva));
 
-        //Act + Assert
+        // Act + Assert
         ReservaResponse response = reservaService.cancelar(reservaId);
 
         assertEquals(EstadoReserva.CANCELADA, response.estado());
@@ -251,12 +251,12 @@ class ReservaServiceTest {
     }
 
     @Test
-    void cancelar_cuandoYaEstaCancelada_lanzaExcepcion(){
-        //Arrange
+    void cancelar_cuandoYaEstaCancelada_lanzaExcepcion() {
+        // Arrange
         reserva.cancelar(AHORA, BigDecimal.ZERO);
         when(reservaRepository.findById(reservaId)).thenReturn(Optional.of(reserva));
 
-        //Act + Assert
+        // Act + Assert
         assertThrows(TransicionInvalidaException.class, () -> reservaService.cancelar(reservaId));
     }
 
@@ -277,23 +277,24 @@ class ReservaServiceTest {
     }
 
     @Test
-    void buscarPorId_cuandoNoExiste_lanzaExcepcion(){
-        //Arrange
-        when(reservaRepository.findById(reservaId)).thenReturn(Optional.empty()); 
-        //Act + Assert
+    void buscarPorId_cuandoNoExiste_lanzaExcepcion() {
+        // Arrange
+        when(reservaRepository.findById(reservaId)).thenReturn(Optional.empty());
+
+        // Act + Assert
         assertThrows(RecursoNoEncontradoException.class, () -> reservaService.buscarPorId(reservaId));
     }
 
     @Test
-    void listarPorSocio_cuandoExiste_devuelveSusReservas(){
-        //Arrange
+    void listarPorSocio_cuandoExiste_devuelveSusReservas() {
+        // Arrange
         when(socioRepository.existsById(socioId)).thenReturn(true);
         when(reservaRepository.findBySocioId(socioId)).thenReturn(List.of(reserva));
 
-        //Act
+        // Act
         List<ReservaResponse> responses = reservaService.listarPorSocio(socioId);
 
-        //Assert
+        // Assert
         assertEquals(1, responses.size());
         ReservaResponse response = responses.getFirst();
         assertEquals(socioId, response.socioId());
@@ -304,11 +305,11 @@ class ReservaServiceTest {
     }
 
     @Test
-    void listarPorSocio_cuandoNoExiste_lanzaExcepcion(){
-        //Arrange
+    void listarPorSocio_cuandoNoExiste_lanzaExcepcion() {
+        // Arrange
         when(socioRepository.existsById(socioId)).thenReturn(false);
 
-        //Act + Assert
+        // Act + Assert
         assertThrows(RecursoNoEncontradoException.class, () -> reservaService.listarPorSocio(socioId));
     }
-} 
+}
