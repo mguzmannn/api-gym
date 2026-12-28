@@ -8,6 +8,10 @@ import com.guzman.api_gym.dto.ClaseRequest;
 import com.guzman.api_gym.dto.ClaseResponse;
 import com.guzman.api_gym.service.ClaseService;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 
 import java.net.URI;
@@ -25,8 +29,7 @@ import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 
 
-
-
+@Tag(name = "Clases", description = "Alta, consulta, desactivación y activación de clases")
 @RestController
 @RequestMapping("/api/clases")
 public class ClaseController {
@@ -39,6 +42,10 @@ public class ClaseController {
         this.clock = clock;
     }
 
+    @Operation(summary = "Crear una clase")
+    @ApiResponse(responseCode = "201", description = "Clase creada")
+    @ApiResponse(responseCode = "400", description = "Datos inválidos", content = @Content)
+    @ApiResponse(responseCode = "409", description = "Ya existe una clase en ese horario con ese nombre o instructor", content = @Content)
     @PostMapping
     public ResponseEntity<ClaseResponse> crear(@Valid @RequestBody ClaseRequest request) {
         ClaseResponse clase = claseService.crear(request);
@@ -47,22 +54,33 @@ public class ClaseController {
                 .body(clase);
     }
     
+    @Operation(summary = "Buscar una clase por ID")
+    @ApiResponse(responseCode = "200", description = "Clase encontrada")
+    @ApiResponse(responseCode = "404", description = "Clase no encontrada", content = @Content)
     @GetMapping("/{id}")
     public ClaseResponse buscarPorId(@PathVariable UUID id) {
         return claseService.buscarPorId(id);
     }
     
+    @Operation(summary = "Listar próximas clases")
+    @ApiResponse(responseCode = "200", description = "Lista de próximas clases")
     @GetMapping
     public List<ClaseResponse> listarProximas(){
         return claseService.listarProximas(LocalDateTime.now(clock));
     }
 
+    @Operation(summary = "Desactivar una clase")
+    @ApiResponse(responseCode = "204", description = "Clase desactivada")
+    @ApiResponse(responseCode = "404", description = "Clase no encontrada", content = @Content)
     @PatchMapping("/{id}/desactivacion")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void desactivar(@PathVariable UUID id){
         claseService.desactivar(id);
     }
 
+    @Operation(summary = "Activar una clase")
+    @ApiResponse(responseCode = "204", description = "Clase activada")
+    @ApiResponse(responseCode = "404", description = "Clase no encontrada", content = @Content)
     @PatchMapping("/{id}/activacion")
     @ResponseStatus(HttpStatus.NO_CONTENT)
      public void activar(@PathVariable UUID id){
