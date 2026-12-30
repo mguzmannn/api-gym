@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Gimnasio - Práctica</title>
+</head>
+<body>
+  <h1>Próximas clases</h1>
+  <p id="mensaje">Cargando...</p>
+  <ul id="lista-clases"></ul>
+
+  <h3>Nueva clase</h3>
+  <form id="form-clase">
+    <label>Nombre <input type="text" name="nombre"></label>
+    <label>Instructor <input type="text" name="instructor"></label>
+    <label>Fecha y hora <input type="datetime-local" name="fechaHoraInicio"></label>
+    <label>Duración (minutos) <input type="number" name="duracionMinutos"></label>
+    <label>Cupo máximo <input type="number" name="cupoMaximo"></label>
+    <button>Crear</button>
+  </form>
+  <p id="mensaje-form-clase"></p>
+
+  <script>
+    async function cargarClases() {
+      const mensaje = document.getElementById("mensaje");
+      const lista = document.getElementById("lista-clases");
+
+      try {
+        const respuesta = await fetch("/api/clases");
+        if (!respuesta.ok) {
+          throw new Error("La API respondió " + respuesta.status);
+        }
+        const clases = await respuesta.json();
+        lista.replaceChildren();
+
+        mensaje.textContent = clases.length === 0 ? "No hay clases próximas" : "";
+
+        for (const clase of clases) {
+          const item = document.createElement("li");
+          const fecha = new Date(clase.fechaHoraInicio).toLocaleString("es-AR", {
+            dateStyle: "short",
+            timeStyle: "short"
+          });
+
+          item.textContent = `${clase.nombre} con ${clase.instructor} — ${fecha} (Cupo: ${clase.cupoMaximo})`;
+          lista.appendChild(item);
+        }
+      } catch (error) {
+        mensaje.textContent = "No se pudieron cargar las clases";
+        console.error(error);
+      }
+    }
+
+    cargarClases();
+
+    const formClase = document.getElementById("form-clase");
+    async function crearClase(evento) {
+      evento.preventDefault();
+      const mensaje = document.getElementById("mensaje-form-clase");
+      const datos = Object.fromEntries(new FormData(formClase));
+      datos.duracionMinutos = Number(datos.duracionMinutos);
+      datos.cupoMaximo = Number(datos.cupoMaximo);
+      
+      try {
+        const respuesta = await fetch("/api/clases",{
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(datos)
+        });
+
+        if (respuesta.ok) {
+          mensaje.textContent = "Clase creada";
+          formClase.reset();
+          cargarClases();
+          return;
+        }
+        const problema = await respuesta.json();
+        mensaje.textContent = textoDelError(problema);
+      }
+      catch (error) {
+        mensaje.textContent = "No se pudo crear la clase";
+        console.error(error);
+      }
+    }
+    formClase.addEventListener("submit", crearClase);
+
+  </script>
+
+  <h2>Socios</h2>
+  <p id="mensaje-socios">Cargando...</p>
+  <ul id="lista-socios"></ul>
+
+  <h3>Nuevo socio</h3>
+  <form id="form-socio">
+    <label>Nombre <input type="text" name="nombre"></label>
+    <label>Apellido <input type="text" name="apellido"></label>
+    <label>Email <input type="email" name="email"></label>
+    <label>DNI <input type="text" name="dni"></label>
+    <button>Crear</button>
+  </form>
+<p id="mensaje-form-socio"></p>
+
+  <script>
+      async function cargarSocios() {
+        const mensaje = document.getElementById("mensaje-socios");
+        const lista = document.getElementById("lista-socios");
+
+        try{
+          const respuesta = await fetch("/api/socios");
+        
+          if(!respuesta.ok){
+            throw new Error("La API respondió " + respuesta.status);
+          }
+        
+          const socios = await respuesta.json();
+          lista.replaceChildren();
+
+          mensaje.textContent = socios.length === 0 ? "No hay socios activos" : "";
+
+          for(const socio of socios){
+            const item = document.createElement("li");
+            item.textContent = `${socio.nombre} ${socio.apellido}`;
+            lista.appendChild(item);
+          }
+        }
+        catch (error) {
+          mensaje.textContent = "No se pudieron cargar los socios";
+          console.error(error);
+        }
+      }
+      cargarSocios();
+      
+      const formSocio = document.getElementById("form-socio");
+
+      async function crearSocio(evento) {
+        evento.preventDefault();
+        const mensaje = document.getElementById("mensaje-form-socio");
+        const datos = Object.fromEntries(new FormData(formSocio));
+
+        try {
+          const respuesta = await fetch("/api/socios", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(datos)
+          });
+
+          if (respuesta.ok) {
+            mensaje.textContent = "Socio creado";
+            formSocio.reset();
+            cargarSocios();
+            return;
+          }
+
+          const problema = await respuesta.json();
+          mensaje.textContent = textoDelError(problema);
+        } catch (error) {
+          mensaje.textContent = "No se pudo crear el socio";
+          console.error(error);
+        } 
+      }
+
+      function textoDelError(problema) {
+        if (problema.errores) {
+          return Object.entries(problema.errores)
+          .map(([campo, texto]) => `${campo}: ${texto}`)
+          .join(", ");
+        }
+        return problema.detail;
+      }
+
+      formSocio.addEventListener("submit", crearSocio);
+      
+  </script>
+</body>
+</html>
